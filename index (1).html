@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Feed</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+
+body{
+  background:#000;
+  overflow-y:scroll;
+  scroll-snap-type:y mandatory;
+}
+
+/* POSTS */
+.post{
+  height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  scroll-snap-align:start;
+}
+
+.card{
+  width:100%;
+  max-width:430px;
+  height:92vh;
+  border-radius:25px;
+  overflow:hidden;
+  position:relative;
+  background:#111;
+}
+
+/* IMAGES */
+.card img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+  cursor:pointer;
+}
+
+/* VIDEO */
+iframe{
+  width:100%;
+  height:100%;
+  border:none;
+}
+
+/* MODAL IMAGE */
+.modal{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.95);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:999;
+}
+
+.modal img{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+
+/* close hint */
+.close{
+  position:absolute;
+  top:20px;
+  right:20px;
+  color:white;
+  font-size:20px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- MODAL IMAGE -->
+<div class="modal" id="modal" onclick="closeModal()">
+  <div class="close">✕</div>
+  <img id="modalImg">
+</div>
+
+<div class="feed">
+
+<!-- IMAGES -->
+<div class="post"><div class="card"><img src="https://i.imgur.com/5VVMuoL.jpg"></div></div>
+<div class="post"><div class="card"><img src="https://i.imgur.com/NxuBoMr.jpg"></div></div>
+<div class="post"><div class="card"><img src="https://i.imgur.com/mDO1FC1.jpg"></div></div>
+<div class="post"><div class="card"><img src="https://i.imgur.com/GH3T1mg.jpg"></div></div>
+<div class="post"><div class="card"><img src="https://i.imgur.com/XipYNXX.jpg"></div></div>
+<div class="post"><div class="card"><img src="https://i.imgur.com/Pvn4oQ3.jpg"></div></div>
+<div class="post"><div class="card"><img src="https://i.imgur.com/UaVx5BU.jpg"></div></div>
+<div class="post"><div class="card"><img src="https://i.imgur.com/Nz0xAp1.jpg"></div></div>
+<div class="post"><div class="card"><img src="https://i.imgur.com/HufacTp.jpg"></div></div>
+<div class="post"><div class="card"><img src="https://i.imgur.com/YGTXLmi.jpg"></div></div>
+<div class="post"><div class="card"><img src="https://i.imgur.com/C5dNy3a.jpg"></div></div>
+<div class="post"><div class="card"><img src="https://i.imgur.com/8ZCPYXf.jpg"></div></div>
+<div class="post"><div class="card"><img src="https://i.imgur.com/DWnImZ0.jpg"></div></div>
+<div class="post"><div class="card"><img src="https://i.imgur.com/zmPQlld.jpg"></div></div>
+<div class="post"><div class="card"><img src="https://i.imgur.com/jiYwLNe.jpg"></div></div>
+<div class="post"><div class="card"><img src="https://i.imgur.com/SixoJ65.jpg"></div></div>
+
+<!-- VIDEOS -->
+<div class="post"><div class="card video" data-id="O_AL5gDqRzg"></div></div>
+<div class="post"><div class="card video" data-id="FcpwdcR1w9g"></div></div>
+<div class="post"><div class="card video" data-id="gAJm3WqxWH4"></div></div>
+<div class="post"><div class="card video" data-id="KldSOBofc78"></div></div>
+<div class="post"><div class="card video" data-id="INjpFh30iFc"></div></div>
+<div class="post"><div class="card video" data-id="uZXvY2z1eLI"></div></div>
+
+</div>
+
+<script>
+
+/* -------------------------
+   IMAGE FULLSCREEN MODAL
+------------------------- */
+const modal = document.getElementById("modal");
+const modalImg = document.getElementById("modalImg");
+
+document.querySelectorAll(".card img").forEach(img=>{
+  img.addEventListener("click", ()=>{
+    modal.style.display="flex";
+    modalImg.src = img.src;
+  });
+});
+
+function closeModal(){
+  modal.style.display="none";
+  modalImg.src="";
+}
+
+
+/* -------------------------
+   YOUTUBE AUTOPLAY ON SCROLL
+------------------------- */
+const videos = document.querySelectorAll(".video");
+
+const observer = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      const el = entry.target;
+
+      if(!el.dataset.loaded){
+        const id = el.dataset.id;
+
+        el.innerHTML = `
+          <iframe
+            src="https://www.youtube.com/embed/${id}?autoplay=1&mute=1&playsinline=1"
+            allow="autoplay; encrypted-media"
+            allowfullscreen>
+          </iframe>
+        `;
+
+        el.dataset.loaded = "true";
+      }
+    } else {
+      // pause when leaving screen
+      entry.target.innerHTML = "";
+      entry.target.dataset.loaded = "";
+    }
+  });
+},{threshold:0.6});
+
+videos.forEach(v=>observer.observe(v));
+
+</script>
+
+</body>
+</html>
